@@ -3,8 +3,6 @@ name: Build HAALI APK
 on:
   workflow_dispatch:
   push:
-    paths:
-      - 'app/**'
 
 permissions:
   contents: read
@@ -15,16 +13,17 @@ jobs:
 
     steps:
       - name: Download HAALI source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android
-        uses: android-actions/setup-android@v3
+      - name: Install Android SDK
+        run: |
+          sdkmanager "platforms;android-34" "build-tools;34.0.0"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -32,7 +31,7 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build HAALI
-        run: gradle assembleDebug
+        run: gradle assembleDebug --stacktrace
 
       - name: Upload HAALI APK
         uses: actions/upload-artifact@v4
