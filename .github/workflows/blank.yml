@@ -9,11 +9,10 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
-      - name: Download HAALI source
-        uses: actions/checkout@v5
+      - uses: actions/checkout@v5
 
       - name: Setup Java
         uses: actions/setup-java@v5
@@ -21,9 +20,10 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Install Android SDK
-        run: |
-          sdkmanager "platforms;android-34" "build-tools;34.0.0"
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -31,7 +31,7 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build HAALI
-        run: gradle assembleDebug --stacktrace
+        run: gradle assembleDebug
 
       - name: Upload HAALI APK
         uses: actions/upload-artifact@v4
